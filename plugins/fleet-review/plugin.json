@@ -1,0 +1,15 @@
+{
+  "name": "fleet-review",
+  "description": "Multi-model adversarial code review: Advocate, Skeptic and Architect reviewers run read-only on models from different families, then the findings are merged into one report.",
+  "version": "0.1.0",
+  "author": {
+    "name": "alekseigolikov"
+  },
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "multi-model",
+    "adversarial",
+    "subagents"
+  ]
+}

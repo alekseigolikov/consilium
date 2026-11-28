@@ -1,0 +1,70 @@
+# fleet-review
+
+A multi-model adversarial code review plugin for GitHub Copilot CLI.
+
+Three reviewer roles look at the same change in parallel:
+
+- **Advocate** reconstructs the author's intent and defends deliberate choices.
+- **Skeptic** tries to break the change and proves each defect with a traced code path.
+- **Architect** judges whether the change fits the codebase and moves it in the right direction.
+
+Each role runs on two models from different families (Claude Opus 5.5 and GPT-6.1 Sol by default). The orchestrator merges their findings. A problem that both models or several roles raise is marked as confirmed; one raised by a single reviewer is kept only after the orchestrator checks it against the code.
+
+## Install
+
+```bash
+copilot plugin marketplace add alekseigolikov/fleet-review
+copilot plugin install fleet-review@fleet-review
+```
+
+## Use
+
+```
+/fleet-review                      uncommitted local changes
+/fleet-review <commit>             one commit
+/fleet-review <base>...<head>      branch diff
+/fleet-review <PR number or URL>   pull request
+/fleet-review <path> [<path>...]   specific files
+/fleet-review --single ...         one model per role (3 reviewers instead of 6)
+```
+
+A full run launches six premium-model reviewers. Use `--single` for small changes.
+
+## Change the models
+
+Edit the Models table in [`plugins/fleet-review/skills/fleet-review/SKILL.md`](plugins/fleet-review/skills/fleet-review/SKILL.md). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's two models in different families, and says so in the report.
+
+## Safety
+
+- Reviewers have read-only tools (`tools: ["read", "search"]`): no shell, no file edits, no network.
+- The orchestrator runs only read-only `git` commands plus `gh pr view` and `gh pr diff`. It never builds or runs the reviewed code, treats PR text and code as untrusted data, and doesn't copy secrets into the report.
+- The review bundle is written to a private temporary directory (mode 700) and deleted after the run.
+
+The orchestrator still has your session's full toolset, so these rules are instructions, not hard limits. For pull requests you don't trust:
+
+- Never use `--allow-all`, `--yolo` or autopilot.
+- Start from your own branch and review the PR by number. Don't start the session inside a checkout of the untrusted branch: in a trusted folder, Copilot loads its `AGENTS.md`, agents, skills and hooks. If you must, decline folder trust or pass `--no-custom-instructions`.
+- Approve only `git status`, `git diff`, `git show`, `git log`, `gh pr view`, `gh pr diff`, `mktemp -d`, the bundle write, `test`, and the final `rm -f` and `rmdir`. Reject anything else, including commands that contain `$(`, backticks, or an unexpected `|`, `;` or `>`.
+- Copilot CLI permission rules match a command and its first-level subcommand only. `gh pr comment` can't be denied separately from `gh pr view`, so approve `gh pr` commands by hand.
+
+For extra protection, start review sessions with a launcher that removes web tools and denies risky commands. Deny rules win over allow rules, even with `--allow-all-tools`. Add this to `~/.zshrc`:
+
+```zsh
+fleet-review-copilot() {
+  copilot \
+    --disable-builtin-mcps \
+    --excluded-tools=web_fetch --excluded-tools=web_search --excluded-tools=semantic_code_search \
+    --excluded-tools=run_dynamic_workflow --excluded-tools=dynamic_workflows_manage \
+    --deny-tool='shell(gh api:*),shell(gh gist:*),shell(gh issue:*),shell(gh repo:*),shell(gh release:*),shell(gh secret:*),shell(gh workflow:*),shell(gh auth:*)' \
+    --deny-tool='shell(git push),shell(git commit),shell(git checkout),shell(git switch),shell(git reset),shell(git clean),shell(git config),shell(git apply),shell(git am),shell(git rebase),shell(git merge),shell(git pull),shell(git remote),shell(git submodule),shell(git worktree)' \
+    --deny-tool='shell(curl:*),shell(wget:*),shell(nc:*),shell(ssh:*),shell(scp:*),shell(rsync:*),shell(open:*),shell(osascript:*)' \
+    --deny-tool='shell(npm:*),shell(npx:*),shell(pnpm:*),shell(yarn:*),shell(pip:*),shell(pip3:*),shell(uv:*),shell(make:*),shell(node:*),shell(python:*),shell(python3:*),shell(bash:*),shell(sh:*),shell(zsh:*)' \
+    "$@"
+}
+```
+
+Tested with Copilot CLI 1.0.103.
+
+## License
+
+[MIT](LICENSE)
