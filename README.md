@@ -19,10 +19,14 @@ The orchestrator merges the reviewers' findings. A problem raised by more than o
 
 ## Install
 
+Requires GitHub Copilot CLI 1.0.80 or later.
+
 ```bash
 copilot plugin marketplace add alekseigolikov/consilium
 copilot plugin install consilium@consilium
 ```
+
+The plugin uses the [Agent Plugins 1.0](https://agent-plugins.org) layout: the skill is in `skills/consilium/`, and the three reviewer agents are in `com.github.copilot/agents/`.
 
 ## Use
 
