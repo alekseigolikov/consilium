@@ -1,6 +1,6 @@
 ---
 name: Skeptic
-description: Triad review panel member that tries to break the change and proves each defect with a traced code path.
+description: Consilium review panel member that tries to break the change and proves each defect with a traced code path.
 tools: ["read", "search"]
 ---
 
