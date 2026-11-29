@@ -1,6 +1,6 @@
-# fleet-review
+# triad-review
 
-A multi-model adversarial code review plugin for GitHub Copilot CLI.
+A multi-model adversarial code review plugin for GitHub Copilot CLI. Previously called fleet-review.
 
 Three reviewer roles look at the same change in parallel:
 
@@ -19,13 +19,13 @@ The orchestrator merges the reviewers' findings. A problem raised by more than o
 
 ```bash
 copilot plugin marketplace add alekseigolikov/fleet-review
-copilot plugin install fleet-review@fleet-review
+copilot plugin install triad-review@fleet-review
 ```
 
 ## Use
 
 ```
-/fleet-review [deep | fast] [<target>]
+/triad-review [deep | fast] [<target>]
 ```
 
 The mode defaults to `deep`. Targets:
@@ -38,13 +38,13 @@ The mode defaults to `deep`. Targets:
 <path> [<path>...]     specific files
 ```
 
-A typical loop: run `/fleet-review` after a large change, fix what it finds, then run `/fleet-review fast` in the same conversation to check the fixes.
+A typical loop: run `/triad-review` after a large change, fix what it finds, then run `/triad-review fast` in the same conversation to check the fixes.
 
 A deep run launches nine premium-model reviewers; a fast run launches three.
 
 ## Change the models
 
-Edit the Models table in [`plugins/fleet-review/skills/fleet-review/SKILL.md`](plugins/fleet-review/skills/fleet-review/SKILL.md). Fast mode uses the first column (Model A). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's three models in different families, and says so in the report.
+Edit the Models table in [`plugins/triad-review/skills/triad-review/SKILL.md`](plugins/triad-review/skills/triad-review/SKILL.md). Fast mode uses the first column (Model A). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's three models in different families, and says so in the report.
 
 ## Safety
 
@@ -62,7 +62,7 @@ The orchestrator still has your session's full toolset, so these rules are instr
 For extra protection, start review sessions with a launcher that removes web tools and denies risky commands. Deny rules win over allow rules, even with `--allow-all-tools`. Add this to `~/.zshrc`:
 
 ```zsh
-fleet-review-copilot() {
+triad-review-copilot() {
   copilot \
     --disable-builtin-mcps \
     --excluded-tools=web_fetch --excluded-tools=web_search --excluded-tools=semantic_code_search \

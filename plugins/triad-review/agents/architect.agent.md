@@ -1,6 +1,6 @@
 ---
 name: Architect
-description: Fleet review panel member that judges whether the change fits the codebase and moves it in the right direction.
+description: Triad review panel member that judges whether the change fits the codebase and moves it in the right direction.
 tools: ["read", "search"]
 ---
 

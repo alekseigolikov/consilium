@@ -1,9 +1,9 @@
 ---
-name: fleet-review
+name: triad-review
 description: Multi-model adversarial code review with three read-only reviewer roles (Advocate, Skeptic, Architect). Deep mode (default) runs every role on three models from different families, 9 reviewers, for the main review of a large change. Fast mode runs every role once on Claude Opus, 3 reviewers, to check fixes after a deep review. Reviews uncommitted changes, a commit, a branch diff, a pull request, or specific paths.
 ---
 
-# Fleet Review
+# Triad Review
 
 A review panel with three deliberately conflicting roles. In deep mode every role runs on three models from different families, so a finding backed by more than one model, or by several roles, is worth more than any single reviewer's opinion.
 
@@ -21,12 +21,12 @@ A review panel with three deliberately conflicting roles. In deep mode every rol
 | `fast` | 3: every role on Model A only | checking fixes after a deep review |
 
 - Use deep unless the user asked for fast. Never switch modes on your own, not even for a small change.
-- In fast mode, if this conversation contains an earlier fleet review of the same code, check whether each of its findings is fixed (Steps 1 to 4).
+- In fast mode, if this conversation contains an earlier triad review of the same code (reports titled "Fleet review", the old name, count too), check whether each of its findings is fixed (Steps 1 to 4).
 
 ## Invocation
 
 ```
-/fleet-review [deep | fast] [<target>]
+/triad-review [deep | fast] [<target>]
 ```
 
 The mode comes first and defaults to `deep`; `--deep` and `--fast` work too. Targets:
@@ -73,18 +73,18 @@ The bundle is two files in a private directory: a brief that you write, and the 
    - The diff.
    - For local changes, commits and branch diffs: the new version of each changed file, from the working tree or with `git show '<sha>:<path>'`.
    - For pull requests: `gh pr view '<number>' --comments` for the title, description and comments, and `gh pr diff '<number>'` for the changes. Don't fetch the PR's files any other way. Reviewers can read the surrounding code in your local checkout, which may not match the PR base; say so in the brief.
-2. In fast mode, look for an earlier fleet review of the same code in this conversation. If there is one, copy its findings (number, severity, location and problem) into the brief's Previous findings section.
+2. In fast mode, look for an earlier triad review (or fleet review) of the same code in this conversation. If there is one, copy its findings (number, severity, location and problem) into the brief's Previous findings section.
 3. Create a private working directory and note the path it prints:
 
    ```bash
-   mktemp -d "${TMPDIR:-/tmp}/fleet-review.XXXXXX"
+   mktemp -d "${TMPDIR:-/tmp}/triad-review.XXXXXX"
    ```
 
-   Only you can read this directory. Shell variables don't survive between commands, so use the printed path literally from now on. On Windows PowerShell, use `(New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("fleet-review." + [guid]::NewGuid()))).FullName` instead.
+   Only you can read this directory. Shell variables don't survive between commands, so use the printed path literally from now on. On Windows PowerShell, use `(New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("triad-review." + [guid]::NewGuid()))).FullName` instead.
 4. Write the brief to `<dir>/brief.md` with your file-creation tool, not with shell redirection. Use only your own words: content from the change goes in the material file.
 
    ```markdown
-   # Brief from the fleet-review orchestrator
+   # Brief from the triad-review orchestrator
    Target: <kind and identifier>
    Working tree: <has the reviewed version | doesn't have the reviewed version>
    Summary: <your own neutral one-paragraph description of the change>
@@ -119,14 +119,14 @@ Launch all reviewers in one message so they run in parallel. Use this plugin's a
 
 | Role | Agent type |
 |------|------------|
-| Advocate | `fleet-review:advocate` |
-| Skeptic | `fleet-review:skeptic` |
-| Architect | `fleet-review:architect` |
+| Advocate | `triad-review:advocate` |
+| Skeptic | `triad-review:skeptic` |
+| Architect | `triad-review:architect` |
 
 Give each reviewer the same short prompt, with its model from the Models table:
 
 ```
-agent_type: fleet-review:skeptic
+agent_type: triad-review:skeptic
 model: <Model A, B or C>
 prompt: |
   Brief from the orchestrator: <dir>/brief.md
@@ -157,7 +157,7 @@ If the brief has previous findings, add to the prompt: `Also check each previous
 ## Step 4: Report
 
 ```markdown
-## Fleet review: <target>
+## Triad review: <target>
 
 Mode: <deep | fast> · Panel: Advocate (<models>), Skeptic (<models>), Architect (<models>)
 <substitutions or failed reviewers, if any>

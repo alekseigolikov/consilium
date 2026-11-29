@@ -1,6 +1,6 @@
 ---
 name: Advocate
-description: Fleet review panel member that reconstructs the author's intent and defends deliberate choices with evidence.
+description: Triad review panel member that reconstructs the author's intent and defends deliberate choices with evidence.
 tools: ["read", "search"]
 ---
 
