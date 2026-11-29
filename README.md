@@ -8,7 +8,12 @@ Three reviewer roles look at the same change in parallel:
 - **Skeptic** tries to break the change and proves each defect with a traced code path.
 - **Architect** judges whether the change fits the codebase and moves it in the right direction.
 
-Each role runs on two models from different families (Claude Opus 5.5 and GPT-6.1 Sol by default). The orchestrator merges their findings. A problem that both models or several roles raise is marked as confirmed; one raised by a single reviewer is kept only after the orchestrator checks it against the code.
+There are two modes:
+
+- **deep** (default): every role runs on three models from different families (Claude Opus 5.5, GPT-6.2 Astra and Grok 4.7 by default), so 9 reviewers in total. Use it for the main review after a large change.
+- **fast**: every role runs once on Claude Opus 5.5, so 3 reviewers. Use it to check your fixes after a deep review. If the deep review's report is in the same conversation, fast mode checks whether each of its findings is fixed.
+
+The orchestrator merges the reviewers' findings. A problem raised by more than one model or role is marked as confirmed; one raised by a single reviewer is kept only after the orchestrator checks it against the code.
 
 ## Install
 
@@ -20,19 +25,26 @@ copilot plugin install fleet-review@fleet-review
 ## Use
 
 ```
-/fleet-review                      uncommitted local changes
-/fleet-review <commit>             one commit
-/fleet-review <base>...<head>      branch diff
-/fleet-review <PR number or URL>   pull request
-/fleet-review <path> [<path>...]   specific files
-/fleet-review --single ...         one model per role (3 reviewers instead of 6)
+/fleet-review [deep | fast] [<target>]
 ```
 
-A full run launches six premium-model reviewers. Use `--single` for small changes.
+The mode defaults to `deep`. Targets:
+
+```
+(none)                 uncommitted local changes
+<commit>               one commit
+<base>...<head>        branch diff
+<PR number or URL>     pull request
+<path> [<path>...]     specific files
+```
+
+A typical loop: run `/fleet-review` after a large change, fix what it finds, then run `/fleet-review fast` in the same conversation to check the fixes.
+
+A deep run launches nine premium-model reviewers; a fast run launches three.
 
 ## Change the models
 
-Edit the Models table in [`plugins/fleet-review/skills/fleet-review/SKILL.md`](plugins/fleet-review/skills/fleet-review/SKILL.md). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's two models in different families, and says so in the report.
+Edit the Models table in [`plugins/fleet-review/skills/fleet-review/SKILL.md`](plugins/fleet-review/skills/fleet-review/SKILL.md). Fast mode uses the first column (Model A). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's three models in different families, and says so in the report.
 
 ## Safety
 

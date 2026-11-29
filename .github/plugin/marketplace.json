@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Multi-model adversarial code review for GitHub Copilot CLI",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "fleet-review",
       "description": "Multi-model adversarial code review: Advocate, Skeptic and Architect reviewers run read-only on models from different families, then the findings are merged into one report.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./plugins/fleet-review"
     }
   ]
