@@ -20,8 +20,8 @@ The orchestrator merges the reviewers' findings. A problem raised by more than o
 ## Install
 
 ```bash
-copilot plugin marketplace add alekseigolikov/fleet-review
-copilot plugin install consilium@fleet-review
+copilot plugin marketplace add alekseigolikov/consilium
+copilot plugin install consilium@consilium
 ```
 
 ## Use
