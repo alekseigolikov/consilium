@@ -1,11 +1,11 @@
 ---
-name: consilium-review
-description: Multi-model adversarial code review with three read-only reviewer roles (Advocate, Skeptic, Architect). Deep mode (default) runs every role on three models from different families, 9 reviewers, for the main review of a large change. Fast mode runs every role once on Claude Opus, 3 reviewers, to check fixes after a deep review. Reviews uncommitted changes, a commit, a branch diff, a pull request, or specific paths.
+name: consilium
+description: Multi-model adversarial code review with three read-only reviewer roles (Advocate, Skeptic, Architect). Full mode (default) runs every role on three models from different families, 9 reviewers, for the main review of a large change. Fast mode runs every role once on Claude Opus, 3 reviewers, to check fixes after a full review. Reviews uncommitted changes, a commit, a branch diff, a pull request, or specific paths.
 ---
 
-# Consilium Review
+# Consilium
 
-A review panel with three deliberately conflicting roles. In deep mode every role runs on three models from different families, so a finding backed by more than one model, or by several roles, is worth more than any single reviewer's opinion.
+A review panel with three deliberately conflicting roles. In full mode every role runs on three models from different families, so a finding backed by more than one model, or by several roles, is worth more than any single reviewer's opinion.
 
 | Role | Question it answers |
 |------|---------------------|
@@ -17,19 +17,19 @@ A review panel with three deliberately conflicting roles. In deep mode every rol
 
 | Mode | Reviewers | Use it for |
 |------|-----------|------------|
-| `deep` (default) | 9: every role on Models A, B and C | the main review after a large change |
-| `fast` | 3: every role on Model A only | checking fixes after a deep review |
+| `full` (default) | 9: every role on Models A, B and C | the main review after a large change |
+| `fast` | 3: every role on Model A only | checking fixes after a full review |
 
-- Use deep unless the user asked for fast. Never switch modes on your own, not even for a small change.
+- Use full unless the user asked for fast. Never switch modes on your own, not even for a small change.
 - In fast mode, if this conversation contains an earlier consilium review of the same code (reports titled "Fleet review", the old name, count too), check whether each of its findings is fixed (Steps 1 to 4).
 
 ## Invocation
 
 ```
-/consilium-review [deep | fast] [<target>]
+/consilium [full | fast] [<target>]
 ```
 
-The mode comes first and defaults to `deep`; `--deep` and `--fast` work too. Targets:
+The mode comes first and defaults to `full`; `--full` and `--fast` work too, and `deep` is an older name for `full`. Targets:
 
 ```
 (none)                 uncommitted local changes
@@ -47,7 +47,7 @@ The mode comes first and defaults to `deep`; `--deep` and `--fast` work too. Tar
 | Skeptic | claude-opus-5.5 | gpt-6.2-astra | grok-4.7 |
 | Architect | claude-opus-5.5 | gpt-6.2-astra | grok-4.7 |
 
-- Deep mode launches every role on Models A, B and C. Fast mode launches every role on Model A only.
+- Full mode launches every role on Models A, B and C. Fast mode launches every role on Model A only.
 - Pass the model explicitly in every reviewer launch.
 - If a model is unavailable, substitute another available model, keeping the three models of each role in different families (Claude, GPT, Grok, Gemini, ...). Name every substitution in the report.
 - To change the panel, edit this table.
@@ -77,14 +77,14 @@ The bundle is two files in a private directory: a brief that you write, and the 
 3. Create a private working directory and note the path it prints:
 
    ```bash
-   mktemp -d "${TMPDIR:-/tmp}/consilium-review.XXXXXX"
+   mktemp -d "${TMPDIR:-/tmp}/consilium.XXXXXX"
    ```
 
-   Only you can read this directory. Shell variables don't survive between commands, so use the printed path literally from now on. On Windows PowerShell, use `(New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("consilium-review." + [guid]::NewGuid()))).FullName` instead.
+   Only you can read this directory. Shell variables don't survive between commands, so use the printed path literally from now on. On Windows PowerShell, use `(New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("consilium." + [guid]::NewGuid()))).FullName` instead.
 4. Write the brief to `<dir>/brief.md` with your file-creation tool, not with shell redirection. Use only your own words: content from the change goes in the material file.
 
    ```markdown
-   # Brief from the consilium-review orchestrator
+   # Brief from the consilium orchestrator
    Target: <kind and identifier>
    Working tree: <has the reviewed version | doesn't have the reviewed version>
    Summary: <your own neutral one-paragraph description of the change>
@@ -119,14 +119,14 @@ Launch all reviewers in one message so they run in parallel. Use this plugin's a
 
 | Role | Agent type |
 |------|------------|
-| Advocate | `consilium-review:advocate` |
-| Skeptic | `consilium-review:skeptic` |
-| Architect | `consilium-review:architect` |
+| Advocate | `consilium:advocate` |
+| Skeptic | `consilium:skeptic` |
+| Architect | `consilium:architect` |
 
 Give each reviewer the same short prompt, with its model from the Models table:
 
 ```
-agent_type: consilium-review:skeptic
+agent_type: consilium:skeptic
 model: <Model A, B or C>
 prompt: |
   Brief from the orchestrator: <dir>/brief.md
@@ -159,7 +159,7 @@ If the brief has previous findings, add to the prompt: `Also check each previous
 ```markdown
 ## Consilium review: <target>
 
-Mode: <deep | fast> · Panel: Advocate (<models>), Skeptic (<models>), Architect (<models>)
+Mode: <full | fast> · Panel: Advocate (<models>), Skeptic (<models>), Architect (<models>)
 <substitutions or failed reviewers, if any>
 
 ### Verdict
@@ -201,4 +201,4 @@ On Windows PowerShell: `Remove-Item -LiteralPath '<dir>\brief.md', '<dir>\materi
 
 If the command is denied, give the user the exact directory to delete.
 
-A deep run launches nine premium-model reviewers; a fast run launches three.
+A full run launches nine premium-model reviewers; a fast run launches three.

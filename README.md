@@ -1,4 +1,4 @@
-# consilium-review
+# consilium
 
 A multi-model adversarial code review plugin for GitHub Copilot CLI. Previously called fleet-review.
 
@@ -12,8 +12,8 @@ Three reviewer roles look at the same change in parallel:
 
 There are two modes:
 
-- **deep** (default): every role runs on three models from different families (Claude Opus 5.5, GPT-6.2 Astra and Grok 4.7 by default), so 9 reviewers in total. Use it for the main review after a large change.
-- **fast**: every role runs once on Claude Opus 5.5, so 3 reviewers. Use it to check your fixes after a deep review. If the deep review's report is in the same conversation, fast mode checks whether each of its findings is fixed.
+- **full** (default): every role runs on three models from different families (Claude Opus 5.5, GPT-6.2 Astra and Grok 4.7 by default), so 9 reviewers in total. Use it for the main review after a large change.
+- **fast**: every role runs once on Claude Opus 5.5, so 3 reviewers. Use it to check your fixes after a full review. If the full review's report is in the same conversation, fast mode checks whether each of its findings is fixed.
 
 The orchestrator merges the reviewers' findings. A problem raised by more than one model or role is marked as confirmed; one raised by a single reviewer is kept only after the orchestrator checks it against the code.
 
@@ -21,16 +21,16 @@ The orchestrator merges the reviewers' findings. A problem raised by more than o
 
 ```bash
 copilot plugin marketplace add alekseigolikov/fleet-review
-copilot plugin install consilium-review@fleet-review
+copilot plugin install consilium@fleet-review
 ```
 
 ## Use
 
 ```
-/consilium-review [deep | fast] [<target>]
+/consilium [full | fast] [<target>]
 ```
 
-The mode defaults to `deep`. Targets:
+The mode defaults to `full`. Targets:
 
 ```
 (none)                 uncommitted local changes
@@ -40,13 +40,13 @@ The mode defaults to `deep`. Targets:
 <path> [<path>...]     specific files
 ```
 
-A typical loop: run `/consilium-review` after a large change, fix what it finds, then run `/consilium-review fast` in the same conversation to check the fixes.
+A typical loop: run `/consilium full` after a large change, fix what it finds, then run `/consilium fast` in the same conversation to check the fixes.
 
-A deep run launches nine premium-model reviewers; a fast run launches three.
+A full run launches nine premium-model reviewers; a fast run launches three.
 
 ## Change the models
 
-Edit the Models table in [`plugins/consilium-review/skills/consilium-review/SKILL.md`](plugins/consilium-review/skills/consilium-review/SKILL.md). Fast mode uses the first column (Model A). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's three models in different families, and says so in the report.
+Edit the Models table in [`plugins/consilium/skills/consilium/SKILL.md`](plugins/consilium/skills/consilium/SKILL.md). Fast mode uses the first column (Model A). If a model isn't available on your plan, the orchestrator substitutes another one, keeping each role's three models in different families, and says so in the report.
 
 ## Safety
 
@@ -64,7 +64,7 @@ The orchestrator still has your session's full toolset, so these rules are instr
 For extra protection, start review sessions with a launcher that removes web tools and denies risky commands. Deny rules win over allow rules, even with `--allow-all-tools`. Add this to `~/.zshrc`:
 
 ```zsh
-consilium-review-copilot() {
+consilium-copilot() {
   copilot \
     --disable-builtin-mcps \
     --excluded-tools=web_fetch --excluded-tools=web_search --excluded-tools=semantic_code_search \
