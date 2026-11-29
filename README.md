@@ -56,7 +56,7 @@ The orchestrator still has your session's full toolset, so these rules are instr
 
 - Never use `--allow-all`, `--yolo` or autopilot.
 - Start from your own branch and review the PR by number. Don't start the session inside a checkout of the untrusted branch: in a trusted folder, Copilot loads its `AGENTS.md`, agents, skills and hooks. If you must, decline folder trust or pass `--no-custom-instructions`.
-- Approve only `git status`, `git diff`, `git show`, `git log`, `gh pr view`, `gh pr diff`, `mktemp -d`, the bundle write, `test`, and the final `rm -f` and `rmdir`. Reject anything else, including commands that contain `$(`, backticks, or an unexpected `|`, `;` or `>`.
+- Approve only `git status`, `git diff`, `git show`, `git log`, `gh pr view`, `gh pr diff`, `mktemp -d`, the writes of `brief.md` and `material.md`, `test`, and the final `rm -f` and `rmdir`. Reject anything else, including commands that contain `$(`, backticks, or an unexpected `|`, `;` or `>`.
 - Copilot CLI permission rules match a command and its first-level subcommand only. `gh pr comment` can't be denied separately from `gh pr view`, so approve `gh pr` commands by hand.
 
 For extra protection, start review sessions with a launcher that removes web tools and denies risky commands. Deny rules win over allow rules, even with `--allow-all-tools`. Add this to `~/.zshrc`:
